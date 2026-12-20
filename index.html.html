@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chips World – Digital Menu &amp; Online Ordering</title>
+<meta name="claude:search" content="Chips World café digital menu and online ordering demo. Browse drinks, breakfast, local food, pizza and fast food, add items to a cart and place an order. Includes a demo admin dashboard for orders, menu and payments. Black, orange and gold restaurant ordering site.">
+<meta name="description" content="Browse the Chips World menu and order food and drinks online. Prices in Ethiopian Birr (ETB).">
+<meta property="og:title" content="Chips World – Digital Menu">
+<meta property="og:description" content="Order drinks, breakfast, local food, pizza and more from Chips World.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍟</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#0d0d0d;--bk2:#1a1a1a;--or:#ff7a00;--gd:#d4a017;--wh:#fff;--mu:#aaa}
+*{box-sizing:border-box;margin:0}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--bk);color:var(--wh);line-height:1.5}
+h1,h2,.logo{font-family:'Playfair Display',Georgia,serif}
+a{color:var(--gd)}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.95);border-bottom:1px solid #333;backdrop-filter:blur(8px)}
+header .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.logo{font-size:1.4rem;color:var(--gd);text-decoration:none;margin-right:auto}
+nav a{color:var(--wh);text-decoration:none;margin:0 8px;font-size:.9rem}
+.btn{background:var(--or);color:#fff;border:0;border-radius:24px;padding:9px 20px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.o{background:none;border:2px solid var(--gd);color:var(--gd)}
+.btn.s{padding:5px 12px;font-size:.8rem}.btn.r{background:#c0392b}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hero{padding:56px 0 40px;text-align:center;background:radial-gradient(circle at 50% 0,#3a2200,var(--bk) 70%)}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);color:var(--gd)}
+.hero p{color:var(--mu);margin:8px 0 20px}
+.hero .btn{margin:4px}
+input,select,textarea{width:100%;padding:10px 14px;border-radius:10px;border:1px solid #444;background:var(--bk2);color:var(--wh);margin:4px 0}
+.search{max-width:460px;margin:18px auto 0}
+.offer{background:linear-gradient(90deg,var(--or),var(--gd));color:#000;padding:12px;border-radius:12px;margin:18px 0;text-align:center;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:60px;background:var(--bk);z-index:10}
+.chip{white-space:nowrap;border:1px solid #444;background:none;color:var(--wh);padding:7px 16px;border-radius:20px;cursor:pointer}
+.chip.on{background:var(--or);border-color:var(--or)}
+h2{margin:26px 0 12px;color:var(--gd)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--bk2);border-radius:16px;overflow:hidden;border:1px solid #2c2c2c;display:flex;flex-direction:column;animation:up .4s both;transition:.2s}
+.card:hover{border-color:var(--or);transform:translateY(-3px)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.img{height:150px;background:#2a2a2a center/cover;display:flex;align-items:center;justify-content:center;font-size:3.4rem;position:relative}
+.tag{position:absolute;top:8px;left:8px;background:var(--gd);color:#000;font-size:.7rem;padding:2px 9px;border-radius:10px;font-weight:600}
+.tag.x{background:#c0392b;color:#fff;left:auto;right:8px}
+.cb{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb p{font-size:.8rem;color:var(--mu);flex:1}
+.pr{color:var(--or);font-weight:700}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--gd);background:none;color:var(--gd);cursor:pointer}
+.fab{position:relative}
+.badge{background:var(--or);border-radius:10px;padding:0 7px;font-size:.75rem;margin-left:4px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--bk2);z-index:50;transform:translateX(100%);transition:.3s;overflow-y:auto;padding:18px}
+.drawer.open{transform:none}
+.shade{position:fixed;inset:0;background:#0009;z-index:40;display:none}.shade.open{display:block}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #333;font-size:.9rem}
+.panel{background:var(--bk2);border-radius:14px;padding:18px;margin:16px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--or);padding:12px 22px;border-radius:12px;z-index:99;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.o-card{border-left:4px solid var(--or);background:var(--bk2);border-radius:10px;padding:14px;margin:10px 0}
+.o-card.new{animation:pulse 1.2s 4}
+@keyframes pulse{50%{background:#4a2c00}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.two{grid-template-columns:1fr}nav a{margin:0 4px}}
+footer{text-align:center;color:var(--mu);padding:30px;font-size:.8rem}
+.mu{color:var(--mu);font-size:.85rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer"></aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ====== 1. PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API) ====== */
+const CFG={url:'YOUR_SUPABASE_URL',key:'YOUR_SUPABASE_ANON_KEY'};
+/* ========================================================================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ETB=n=>Number(n).toLocaleString('en',{maximumFractionDigits:2})+' ETB';
+const STAT=['Pending','Accepted','Preparing','Ready','Completed','Cancelled'];
+let DEMO=false,sb,cats=[],items=[],S={},cart={},qtys={},cat='all',q='',admin=false,orders=[],tab='orders',editing=null,recovery=false;
+try{cart=JSON.parse(localStorage.getItem('cw_cart')||'{}')}catch(e){}
+const saveCart=()=>{try{localStorage.setItem('cw_cart',JSON.stringify(cart))}catch(e){}};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)};
+const PH='Not set yet';
+
+async function load(){
+  const [c,i,s]=await Promise.all([sb.from('categories').select('*').order('sort'),sb.from('items').select('*').order('created_at'),sb.from('settings').select('data').eq('id',1).maybeSingle()]);
+  cats=c.data||[];items=i.data||[];S=s.data?.data||{};
+  for(const id in cart){const it=items.find(x=>x.id===id);if(!it||it.price==null||!it.available)delete cart[id]}
+}
+function route(){return location.hash.startsWith('#/admin')||location.hash.includes('access_token')?'admin':location.hash.startsWith('#/contact')?'contact':'home'}
+function head(){
+  const n=Object.values(cart).reduce((a,b)=>a+b,0);
+  return `<header><div class="wrap"><a class="logo" href="#/">🍟 Chips World</a><nav><a href="#/">Menu</a><a href="#/contact">Contact</a></nav><button class="btn s fab" onclick="openCart()">🛒 Cart<span class="badge">${n}</span></button></div></header>${DEMO?'<div style="background:#333;text-align:center;font-size:.75rem;padding:4px">DEMO MODE · sample prices · data is saved only in this browser</div>':''}`;
+}
+function card(it){
+  const c=cats.find(x=>x.id===it.category_id),ok=it.available&&it.price!=null,n=qtys[it.id]||1;
+  return `<div class="card"><div class="img" style="${it.image_url?`background-image:url('${esc(it.image_url)}')`:''}">${it.image_url?'':esc(c?.emoji||'🍽️')}${it.featured?'<span class="tag">★ Popular</span>':''}${!it.available?'<span class="tag x">Unavailable</span>':''}</div>
+  <div class="cb"><b>${esc(it.name)}</b><p>${esc(it.description)||'Freshly prepared at Chips World.'}</p>
+  <div class="pr">${it.price==null?'Price coming soon':ETB(it.price)}</div>
+  <div class="row"><div class="qty"><button onclick="qd('${it.id}',-1)">−</button><span>${n}</span><button onclick="qd('${it.id}',1)">+</button></div>
+  <button class="btn s" ${ok?'':'disabled'} onclick="add('${it.id}')">Add to Cart</button></div></div></div>`;
+}
+function qd(id,d){qtys[id]=Math.max(1,(qtys[id]||1)+d);renderMenu()}
+function add(id){cart[id]=(cart[id]||0)+(qtys[id]||1);qtys[id]=1;saveCart();render();toast('Added to cart')}
+function renderMenu(){
+  const f=items.filter(i=>(cat==='all'||i.category_id===cat)&&(i.name+' '+i.description).toLowerCase().includes(q.toLowerCase()));
+  const pop=f.filter(i=>i.featured&&i.available);
+  let h='';
+  if(!q&&cat==='all'&&pop.length)h+=`<h2>⭐ Popular &amp; Recommended</h2><div class="grid">${pop.map(card).join('')}</div>`;
+  for(const c of cats){const l=f.filter(i=>i.category_id===c.id);if(l.length)h+=`<h2 id="c-${c.id}">${esc(c.emoji)} ${esc(c.name)}</h2><div class="grid">${l.map(card).join('')}</div>`}
+  $('#list').innerHTML=h||'<p class="mu">No items match your search.</p>';
+  $('#chips').innerHTML=`<button class="chip ${cat==='all'?'on':''}" onclick="setCat('all')">All</button>`+cats.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="setCat('${c.id}')">${esc(c.emoji)} ${esc(c.name)}</button>`).join('');
+}
+function setCat(c){cat=c;renderMenu()}
+function home(){
+  return `<section class="hero"><div class="wrap"><div style="font-size:3rem">🍟🍕☕</div><h1>Welcome to Chips World.</h1><p>Fresh food &amp; drinks, ordered straight from your phone.</p>
+  <a class="btn" href="#menu" onclick="document.getElementById('chips').scrollIntoView({behavior:'smooth'});return false">View Menu</a><a class="btn o" href="#" onclick="openCart();return false">Order Now</a>
+  <input class="search" placeholder="🔍 Search food and drinks..." oninput="q=this.value;renderMenu()"></div></section>
+  <div class="wrap">${S.offer?`<div class="offer">🔥 Today's Special: ${esc(S.offer)}</div>`:''}<div class="chips" id="chips"></div><div id="list"></div></div>`;
+}
+function contact(){
+  const v=k=>S[k]?esc(S[k]):`<span class="mu">${PH}</span>`;
+  const wa=(S.whatsapp||'').replace(/\D/g,'');
+  const soc=['facebook','instagram','tiktok'].filter(k=>S[k]).map(k=>`<a href="${esc(S[k])}" target="_blank" rel="noopener">${k}</a>`).join(' · ')||`<span class="mu">${PH}</span>`;
+  return `<div class="wrap"><h1 style="margin:28px 0 8px;color:var(--gold,#d4a017)">Contact Us</h1><div class="panel"><h2 style="margin-top:0">Chips World</h2>
+  <p>📍 ${v('address')}</p><p>📞 ${S.phone?`<a href="tel:${esc(S.phone)}">${esc(S.phone)}</a>`:`<span class="mu">${PH}</span>`}</p>
+  <p>💬 WhatsApp: ${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Chat with us</a>`:`<span class="mu">${PH}</span>`}</p>
+  <p>✉️ ${S.email?`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`:`<span class="mu">${PH}</span>`}</p><p>🕒 ${v('hours')}</p><p>🌐 ${soc}</p></div>
+  ${S.maps_embed?`<iframe title="Map" src="${esc(S.maps_embed)}" style="width:100%;height:320px;border:0;border-radius:14px" loading="lazy"></iframe>`:'<div class="panel mu">Google Maps location not set yet.</div>'}
+  <div class="panel" style="text-align:center"><h2 style="margin-top:0">Scan to open our menu</h2><div id="qr" style="display:inline-block;background:#fff;padding:12px;border-radius:10px"></div></div></div>`;
+}
+function drawQR(){const el=$('#qr');if(el&&window.QRCode){el.innerHTML='';new QRCode(el,{text:location.href.split('#')[0],width:200,height:200})}}
+
+/* ---- Cart & ordering ---- */
+function openCart(){$('#drawer').classList.add('open');$('#shade').classList.add('open');cartView()}
+function closeCart(){$('#drawer').classList.remove('open');$('#shade').classList.remove('open')}
+$('#shade').onclick=closeCart;
+const total=()=>Object.entries(cart).reduce((a,[id,n])=>a+n*(items.find(i=>i.id===id)?.price||0),0);
+function cartView(){
+  const ids=Object.keys(cart);
+  $('#drawer').innerHTML=`<div class="row"><h2 style="margin:0">Your Cart</h2><button class="btn s o" onclick="closeCart()">✕</button></div>`+(ids.length?
+  ids.map(id=>{const i=items.find(x=>x.id===id);return `<div class="line"><span>${esc(i.name)}<br><small class="mu">${ETB(i.price)}</small></span><span class="qty"><button onclick="cq('${id}',-1)">−</button>${cart[id]}<button onclick="cq('${id}',1)">+</button></span><button class="btn s r" onclick="cq('${id}',-999)">✕</button></div>`}).join('')+
+  `<p class="row" style="margin:14px 0"><b>Total</b><b class="pr">${ETB(total())}</b></p>
+  <input id="cn" placeholder="Your name *"><input id="cp" type="tel" placeholder="Phone number *">
+  <select id="ct" onchange="$('#ca').style.display=this.value==='delivery'?'block':'none'"><option value="takeaway">Takeaway</option><option value="delivery">Delivery</option></select>
+  <textarea id="ca" placeholder="Delivery address *" style="display:none"></textarea><textarea id="cs" placeholder="Special instructions (optional)"></textarea><select id="cm" onchange="payUI()"><option value="cash">💵 Cash (pay when you receive)</option><option value="telebirr">📱 Telebirr</option><option value="cbe">🏦 CBE Birr / Bank transfer</option></select><div id="pb" class="panel" style="display:none"></div>
+  <button class="btn" style="width:100%;margin-top:8px" id="sub" onclick="submitOrder()">Place Order</button>`:'<p class="mu" style="margin-top:20px">Your cart is empty.</p>');
+}
+function cq(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveCart();cartView();render(true)}
+function payUI(){
+  const m=$('#cm').value,b=$('#pb');if(m==='cash'){b.style.display='none';return}
+  const num=m==='telebirr'?S.telebirr_number:S.cbe_account;b.style.display='block';
+  b.innerHTML=num?`<p>Send <b class="pr">${ETB(total())}</b> to:<br><b>${esc(num)}</b>${S.account_name?`<br>${esc(S.account_name)}`:''}</p><input id="pr" placeholder="Transaction / reference number *"><label class="mu">Payment screenshot (optional)</label><input id="pf" type="file" accept="image/*">`:'<p class="mu">Payment account not set yet. Please choose Cash or contact the café.</p>';
+}
+function chime(){try{unlock();const t=AC.currentTime;[784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.4,t+i*.18);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.4);o.connect(g);g.connect(AC.destination);o.start(t+i*.18);o.stop(t+i*.18+.45)})}catch(e){}}
+async function submitOrder(){
+  const name=$('#cn').value.trim(),phone=$('#cp').value.trim(),type=$('#ct').value,addr=$('#ca').value.trim(),pm=$('#cm').value;
+  if(!name||!/^[+\d\s()-]{7,}$/.test(phone))return toast('Enter your name and a valid phone number');
+  if(type==='delivery'&&!addr)return toast('Enter a delivery address');
+  let ref=null,proof=null;
+  if(pm!=='cash'){
+    if(!(pm==='telebirr'?S.telebirr_number:S.cbe_account))return toast('Payment account not set. Please choose Cash.');
+    ref=($('#pr')?.value||'').trim();if(ref.length<4)return toast('Enter your payment reference number');
+  }
+  $('#sub').disabled=true;
+  if(pm!=='cash'){const f=$('#pf')?.files[0];if(f){const path=crypto.randomUUID()+'.'+(f.name.split('.').pop()||'jpg');const u=await sb.storage.from('payment-proofs').upload(path,f);if(!u.error)proof=sb.storage.from('payment-proofs').getPublicUrl(path).data.publicUrl}}
+  const id=crypto.randomUUID(),lines=Object.entries(cart).map(([i,n])=>{const it=items.find(x=>x.id===i);return{order_id:id,item_name:it.name,price:it.price,qty:n}});
+  const o=await sb.from('orders').insert({id,customer_name:name,phone,order_type:type,address:type==='delivery'?addr:null,notes:$('#cs').value.trim()||null,total:total(),payment_method:pm,payment_ref:ref,payment_proof_url:proof,payment_status:pm==='cash'?'unpaid':'pending_verification'});
+  const l=!o.error&&await sb.from('order_items').insert(lines);
+  if(o.error||l.error){$('#sub').disabled=false;return toast('Could not send order. Please try again.')}
+  cart={};saveCart();render(true);chime();
+  $('#drawer').innerHTML=`<div style="text-align:center;padding-top:60px"><div style="font-size:4rem">✅</div><h2>Order Received!</h2><p>Thank you, ${esc(name)}. Your order <b>#${id.slice(0,6).toUpperCase()}</b> was sent to Chips World.</p>${pm!=='cash'?'<p>💳 We will verify your payment shortly.</p>':''}<p class="mu">We will contact you on ${esc(phone)}.</p><button class="btn" onclick="closeCart()">Close</button></div>`;
+}
+
+/* ---- Admin ---- */
+async function adminCheck(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){admin=false;return}
+  const r=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  admin=!!r.data;
+}
+function loginView(msg=DEMO?'Demo login: demo@chipsworld.com / admin123':''){
+  if(recovery)return `<div class="wrap" style="max-width:380px"><h1 style="margin:30px 0">Set new password</h1><input id="np" type="password" placeholder="New password (min 8 chars)"><button class="btn" onclick="newPass()">Save password</button></div>`;
+  return `<div class="wrap" style="max-width:380px"><h1 style="margin:30px 0">Admin Login</h1><p class="mu">${msg}</p><input id="le" type="email" placeholder="Email"><input id="lp" type="password" placeholder="Password"><button class="btn" style="width:100%;margin:8px 0" onclick="login()">Log in</button><a href="#" onclick="resetPw();return false">Forgot password?</a></div>`;
+}
+async function login(){const r=await sb.auth.signInWithPassword({email:$('#le').value,password:$('#lp').value});if(r.error)return toast(r.error.message);await adminCheck();if(!admin){await sb.auth.signOut();return toast('This account is not an administrator')}await loadOrders();render()}
+async function resetPw(){const e=$('#le').value;if(!e)return toast('Type your email first');const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('#')[0]+'#/admin'});toast(r.error?r.error.message:'Reset link sent. Check your email.')}
+async function newPass(){const r=await sb.auth.updateUser({password:$('#np').value});if(r.error)return toast(r.error.message);recovery=false;toast('Password updated');location.hash='#/admin';await adminCheck();render()}
+async function logout(){await sb.auth.signOut();admin=false;orders=[];render()}
+async function loadOrders(){const r=await sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(200);orders=r.data||[]}
+let newIds=new Set();
+let AC=null;
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+['click','touchstart','keydown'].forEach(e=>document.addEventListener(e,unlock,{passive:true}));
+function beep(){
+  try{unlock();const t=AC.currentTime;
+    for(let i=0;i<8;i++){const o=AC.createOscillator(),g=AC.createGain(),d=i*.22;o.type='square';o.frequency.value=i%2?988:1480;g.gain.setValueAtTime(1,t+d);g.gain.setValueAtTime(0,t+d+.18);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.2)}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([500,150,500,150,500])}catch(e){}
+}
+/* keeps ringing every 6 seconds while any order is still Pending */
+setInterval(()=>{if(admin&&orders.some(o=>o.status==='Pending'||(o.payment_status==='pending_verification'&&o.status!=='Cancelled')))beep()},6000);
+function adminView(){
+  const pend=orders.filter(o=>o.status==='Pending').length;
+  const tabs=[['orders',`Orders${pend?` 🔴${pend}`:''}`],['menu','Menu'],['cats','Categories'],['info','Café Info'],['qr','QR Code']];
+  return `<div class="wrap"><div class="row" style="margin:20px 0"><h1>Admin Dashboard</h1><span><button class="btn s" onclick="beep()">🔊 Test sound</button> <button class="btn s o" onclick="logout()">Log out</button></span></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('')}</div><div id="tabbody">${tabBody()}</div></div>`;
+}
+function tabBody(){
+  if(tab==='orders')return orders.length?orders.map(o=>`<div class="o-card ${newIds.has(o.id)?'new':''}"><div class="row"><b>#${o.id.slice(0,6).toUpperCase()} · ${esc(o.customer_name)}</b><span class="mu">${new Date(o.created_at).toLocaleString()}</span></div>
+  <p>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · ${o.order_type==='delivery'?'🛵 '+esc(o.address):'🥡 Takeaway'}</p>
+  ${payLine(o)}<ul style="margin:6px 0 6px 18px">${o.order_items.map(l=>`<li>${l.qty} × ${esc(l.item_name)} <span class="mu">(${ETB(l.price)})</span></li>`).join('')}</ul>${o.notes?`<p>📝 ${esc(o.notes)}</p>`:''}
+  <div class="row"><b class="pr">${ETB(o.total)}</b><span>${o.status==='Pending'?`<button class="btn s" onclick="setSt('${o.id}','Accepted')">Accept</button> <button class="btn s r" onclick="setSt('${o.id}','Cancelled')">Reject</button>`:`<select style="width:auto" onchange="setSt('${o.id}',this.value)">${STAT.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`}</span></div></div>`).join(''):'<p class="mu">No orders yet. New orders appear here live.</p>';
+  if(tab==='menu'){
+    const e=editing&&editing!=='new'?items.find(i=>i.id===editing):{};
+    return `<div class="panel"><h2 style="margin-top:0">${editing&&editing!=='new'?'Edit item':'Add item'}</h2><div class="two"><input id="in" placeholder="Name" value="${esc(e.name)}"><input id="ip" type="number" min="0" step="0.01" placeholder="Price (ETB)" value="${e.price??''}"></div>
+    <select id="ic">${cats.map(c=>`<option value="${c.id}" ${c.id===e.category_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><textarea id="id" placeholder="Description">${esc(e.description)}</textarea>
+    <input id="if" type="file" accept="image/*"><label><input id="ia" type="checkbox" style="width:auto" ${e.available!==false?'checked':''}> Available</label> <label><input id="ift" type="checkbox" style="width:auto" ${e.featured?'checked':''}> Featured / popular</label><br><br>
+    <button class="btn" onclick="saveItem('${editing&&editing!=='new'?editing:''}')">Save item</button> ${editing?`<button class="btn o" onclick="editing=null;render()">Cancel</button>`:''}</div>`+
+    items.map(i=>`<div class="line"><span>${esc(i.name)} <small class="mu">${i.price==null?'no price':ETB(i.price)}${i.available?'':' · unavailable'}${i.featured?' · ★':''}</small></span><span><button class="btn s" onclick="editing='${i.id}';render();scrollTo(0,0)">Edit</button> <button class="btn s r" onclick="delItem('${i.id}')">Delete</button></span></div>`).join('');
+  }
+  if(tab==='cats')return `<div class="panel"><div class="two"><input id="cn2" placeholder="New category name"><input id="ce" placeholder="Emoji, e.g. 🍔"></div><button class="btn" onclick="addCat()">Add category</button></div>`+cats.map(c=>`<div class="line"><span>${esc(c.emoji)} ${esc(c.name)}</span><span><button class="btn s" onclick="renCat('${c.id}')">Rename</button> <button class="btn s r" onclick="delCat('${c.id}')">Delete</button></span></div>`).join('');
+  if(tab==='info'){const f=(k,l)=>`<label class="mu">${l}</label><input id="s-${k}" value="${esc(S[k])}">`;
+    return `<div class="panel">${f('address','Physical address')}${f('phone','Phone number')}${f('whatsapp','WhatsApp number (with country code)')}${f('email','Email')}${f('hours','Opening &amp; closing hours')}${f('maps_embed','Google Maps embed URL (Maps > Share > Embed a map > copy the src link)')}${f('facebook','Facebook link')}${f('instagram','Instagram link')}${f('tiktok','TikTok link')}<h2 style="margin:10px 0">Payment accounts</h2>${f('telebirr_number','Telebirr number')}${f('cbe_account','CBE Birr / bank account number')}${f('account_name','Account holder name')}${f('offer',"Today's special offer text")}<br><button class="btn" onclick="saveInfo()">Save</button></div>`}
+  if(tab==='qr')return `<div class="panel" style="text-align:center"><h2 style="margin-top:0">Menu QR Code</h2><div id="qr" style="display:inline-block;background:#fff;padding:12px;border-radius:10px"></div><p class="mu">Points to: ${esc(location.href.split('#')[0])}<br>Right-click or screenshot to print it. Generate it from your final live URL.</p></div>`;
+}
+const PL={unpaid:'💵 Unpaid',pending_verification:'⏳ Verify payment',paid:'✅ Paid',rejected:'❌ Payment rejected'},PM={cash:'Cash',telebirr:'Telebirr',cbe:'CBE Birr'};
+function payLine(o){const m=o.payment_method||'cash',st=o.payment_status||'unpaid';
+  return `<p>💳 <b>${PM[m]||esc(m)}</b> · ${PL[st]||st}${o.payment_ref?` · Ref: <b>${esc(o.payment_ref)}</b>`:''}${o.payment_proof_url?` · <a href="${esc(o.payment_proof_url)}" target="_blank" rel="noopener">View screenshot</a>`:''}<br>${st!=='paid'?`<button class="btn s" onclick="setPay('${o.id}','paid')">Confirm payment received</button> `:''}${m!=='cash'&&st==='pending_verification'?`<button class="btn s r" onclick="setPay('${o.id}','rejected')">Reject payment</button>`:''}</p>`}
+async function setPay(id,st){const r=await sb.from('orders').update({payment_status:st}).eq('id',id);if(r.error)return toast(r.error.message);orders.find(x=>x.id===id).payment_status=st;render()}
+async function setSt(id,s){const r=await sb.from('orders').update({status:s}).eq('id',id);if(r.error)return toast(r.error.message);const o=orders.find(x=>x.id===id);o.status=s;newIds.delete(id);render()}
+async function saveItem(id){
+  const name=$('#in').value.trim();if(!name)return toast('Name required');
+  const p=$('#ip').value,row={name,price:p===''?null:+p,category_id:$('#ic').value,description:$('#id').value,available:$('#ia').checked,featured:$('#ift').checked};
+  const file=$('#if').files[0];
+  if(file){const path=crypto.randomUUID()+'.'+file.name.split('.').pop();const u=await sb.storage.from('menu-images').upload(path,file);if(u.error)return toast(u.error.message);row.image_url=sb.storage.from('menu-images').getPublicUrl(path).data.publicUrl}
+  const r=id?await sb.from('items').update(row).eq('id',id):await sb.from('items').insert(row);
+  if(r.error)return toast(r.error.message);editing=null;await load();render();toast('Saved')
+}
+async function delItem(id){if(!DEMO&&!confirm('Delete this item?'))return;await sb.from('items').delete().eq('id',id);await load();render()}
+async function addCat(){const n=$('#cn2').value.trim();if(!n)return;const r=await sb.from('categories').insert({name:n,emoji:$('#ce').value||'🍽️',sort:cats.length});if(r.error)return toast(r.error.message);await load();render()}
+async function renCat(id){const n=prompt('New name');if(!n)return;await sb.from('categories').update({name:n}).eq('id',id);await load();render()}
+async function delCat(id){if(!DEMO&&!confirm('Delete this category AND all its items?'))return;await sb.from('categories').delete().eq('id',id);await load();render()}
+async function saveInfo(){
+  const d={};['address','phone','whatsapp','email','hours','maps_embed','facebook','instagram','tiktok','offer','telebirr_number','cbe_account','account_name'].forEach(k=>d[k]=$('#s-'+k).value.trim());
+  const r=await sb.from('settings').upsert({id:1,data:d});if(r.error)return toast(r.error.message);S=d;toast('Saved')
+}
+
+/* ---- Render ---- */
+function render(keep){
+  const r=route();
+  if(keep===true&&r==='home'&&$('#list')){$('#app').querySelector('.badge').textContent=Object.values(cart).reduce((a,b)=>a+b,0);return renderMenu()}
+  $('#app').innerHTML=head()+(r==='home'?home():r==='contact'?contact():(admin?adminView():loginView()))+`<footer>© Chips World · Prices in Ethiopian Birr (ETB)${r==='home'?' · <a href="#/admin">Staff</a>':''}</footer>`;
+  if(r==='home')renderMenu();
+  if(r==='contact'||(r==='admin'&&admin&&tab==='qr'))drawQR();
+}
+window.addEventListener('storage',async e=>{if(DEMO&&e.key==='cw_demo'){await load();if(admin){await loadOrders();beep()}render()}});
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
+
+
+/* ---- DEMO MODE: used automatically until Supabase keys are pasted. Data lives only in this browser. ---- */
+function demoClient(){
+  const K='cw_demo',M={Drinks:['🥤','Tea,Ginger Tea,Coffee,Tosign Tea,Keshir Tea,Milk,Macchiato,Hot Chocolate,Mango Juice,Papaya Juice,Orange Juice,Watermelon Juice,Avocado Juice,Banana Juice,Smoothies and Milkshakes,Lemon Juice,Fruit Punch,Telba Juice,Beso Juice'],Breakfast:['🍳','Quanta Firfir,Fasting Firfir,Chechebsa with Honey,Kinche,Ful,Scrambled Egg,Omelette,Waffle,Pancakes'],'Local Food':['🍲','Tegabino,Shiro Feses,Tomato Lebleb,Beyaynet,Yebet Kips,Chickina Tibs,Dulet,Pasta and Rice with Sauce'],'Pizza and Fast Food':['🍕','Margherita Pizza,Tuna Pizza,Special Pizza,Grilled Vegetables Pizza,Beef Burger,Special Cheese Burger,Fried Chicken Burger,Club Sandwich,Vegetable Sandwich,Beef and Cheese Sandwich,Meat Sandwich,Pita Bread with Falafel,Vegetable Wrap,Chicken Wrap'],'Snacks and Sides':['🍟','Snacks,French Fries,Chicken Lollipop,Chicken Nuggets,Fish,Salads,Indomie Noodles'],Desserts:['🍰','Desserts,Cakes,Cookies and Torta Cakes']};
+  let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+  if(!db){db={categories:[],items:[],orders:[],order_items:[],settings:[{id:1,data:{offer:'Demo offer: free fries with any burger!',telebirr_number:'0900000000 (demo)',cbe_account:'1000000000000 (demo)',account_name:'Chips World (demo)'}}]};let n=0;
+    Object.entries(M).forEach(([c,[e,l]],i)=>{const id=crypto.randomUUID();db.categories.push({id,name:c,emoji:e,sort:i});l.split(',').forEach((nm,j)=>db.items.push({id:crypto.randomUUID(),category_id:id,name:nm,description:'',price:50+((n++*7)%12)*15,image_url:null,available:true,featured:j<2,created_at:new Date(Date.now()+n).toISOString()}))})}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){toast('Browser storage full')}};
+  const imgs={};
+  function run(st){
+    const t=st.t;let rows=db[t]||[];const m=r=>st.filters.every(([c,v])=>r[c]===v);
+    if(t==='admins')return{data:{user_id:'demo'},error:null};
+    if(st.op==='insert'){(Array.isArray(st.payload)?st.payload:[st.payload]).forEach(p=>rows.push({id:crypto.randomUUID(),created_at:new Date().toISOString(),available:true,featured:false,status:'Pending',...p}));save();return{data:null,error:null}}
+    if(st.op==='update'){rows.filter(m).forEach(r=>Object.assign(r,st.payload));save();return{data:null,error:null}}
+    if(st.op==='upsert'){db.settings=[{id:1,data:st.payload.data}];save();return{data:null,error:null}}
+    if(st.op==='delete'){const ids=rows.filter(m).map(r=>r.id);db[t]=rows.filter(r=>!ids.includes(r.id));if(t==='categories')db.items=db.items.filter(i=>!ids.includes(i.category_id));if(t==='orders')db.order_items=db.order_items.filter(o=>!ids.includes(o.order_id));save();return{data:null,error:null}}
+    rows=rows.filter(m).slice();
+    if(st.ord){const[c,o]=st.ord,d=o&&o.ascending===false?-1:1;rows.sort((a,b)=>(a[c]>b[c]?1:a[c]<b[c]?-1:0)*d)}
+    if(st.lim)rows=rows.slice(0,st.lim);
+    if(st.sel.includes('order_items'))rows=rows.map(r=>({...r,order_items:db.order_items.filter(o=>o.order_id===r.id)}));
+    return{data:st.single?(rows[0]||null):rows,error:null};
+  }
+  const user=()=>localStorage.getItem('cw_demo_user');
+  return{
+    from(t){const st={t,op:'select',filters:[],ord:null,lim:null,single:false,payload:null,sel:'*'};const b={select(s){st.sel=s||'*';return b},order(c,o){st.ord=[c,o];return b},limit(n){st.lim=n;return b},eq(c,v){st.filters.push([c,v]);return b},maybeSingle(){st.single=true;return b},insert(p){st.op='insert';st.payload=p;return b},update(p){st.op='update';st.payload=p;return b},delete(){st.op='delete';return b},upsert(p){st.op='upsert';st.payload=p;return b},then(a,c){return Promise.resolve(run(st)).then(a,c)}};return b},
+    auth:{getSession:async()=>({data:{session:user()?{user:{id:'demo'}}:null}}),
+      signInWithPassword:async({email,password})=>{if(email==='demo@chipsworld.com'&&password==='admin123'){localStorage.setItem('cw_demo_user','1');return{error:null}}return{error:{message:'Wrong email or password (demo: demo@chipsworld.com / admin123)'}}},
+      signOut:async()=>{localStorage.removeItem('cw_demo_user');return{}},resetPasswordForEmail:async()=>({error:null}),updateUser:async()=>({error:null}),onAuthStateChange(){}},
+    storage:{from:()=>({upload:(path,file)=>new Promise(res=>{const r=new FileReader();r.onload=()=>{imgs[path]=r.result;res({error:null})};r.readAsDataURL(file)}),getPublicUrl:p=>({data:{publicUrl:imgs[p]}})})},
+    channel(){const c={on:()=>c,subscribe:()=>c};return c}
+  };
+}
+(async function init(){
+  if(CFG.url.startsWith('YOUR_')){DEMO=true;sb=demoClient()}else sb=supabase.createClient(CFG.url,CFG.key);
+  sb.auth.onAuthStateChange(async(ev)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;render()}});
+  await load();await adminCheck();
+  if(admin)await loadOrders();
+  render();
+  sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'items'},async()=>{await load();render(true)})
+   .on('postgres_changes',{event:'*',schema:'public',table:'categories'},async()=>{await load();render(true)})
+   .on('postgres_changes',{event:'*',schema:'public',table:'settings'},async()=>{await load();if(route()==='contact')render()})
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async(p)=>{if(!admin)return;await loadOrders();newIds.add(p.new.id);beep();toast((p.new.payment_method&&p.new.payment_method!=='cash'?'💰 New order with payment from ':'🔔 New order from ')+p.new.customer_name);if(route()==='admin'&&tab==='orders')render()})
+   .subscribe();
+})();
+</script>
+</body>
+</html>
